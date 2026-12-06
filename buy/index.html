@@ -9,8 +9,8 @@
 <script>
 /* 상시 판매처 = 윗치폼 (04 11-17). 앱의 '사러 가기'는 이 주소만 부른다.
    윗치폼 판매폼을 만들면 SHOP에 폼 주소만 넣는다. OPEN(한국 시간) 전에는 안내만 보여 준다. */
-var SHOP = "";
-var OPEN = Date.UTC(2026, 11, 6, 15, 0); /* 2026-12-07 00:00 KST */
+var SHOP = "https://witchform.com/payform/YHFAUGEPPG";
+var OPEN = Date.UTC(2026, 11, 14, 15, 0); /* 2026-12-15 00:00 KST (04 11-28 오픈 12/15로 미룸, 정본 rules/유료화_일정.md) */
 if (SHOP && Date.now() >= OPEN) location.replace(SHOP);
 </script>
 <style>
