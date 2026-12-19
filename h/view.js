@@ -275,6 +275,31 @@
     var st = "--x:" + (num(i.x, 0, 960) / 9.6).toFixed(3) + "%;--y:" + num(i.y, 0, 20000) + "px;--w:" + (num(i.w, 8, 960) / 9.6).toFixed(3) + "%;--h:" + num(i.h, 8, 4000) + "px;--r:" + num(i.r, -45, 45) + "deg;--z:" + num(i.z, 0, 9999);
     return '<div class="h-item h-item-' + esc(k) + '" style="' + st + '">' + b + "</div>";
   }
+  /* 커미션 대기열(cq): 앱 parts/내홈.js mhCqHtml과 같은 글(올린 칸만 그림, 이름은 올릴 때 이미 앞 글자만) */
+  var CQ_SN = { w: "대기", p: "입금 확인", g: "작업 중", d: "보냄" };
+  function cqHtml(b) {
+    var rows = (b && b.rows) || [],
+      at = b && b.at ? new Date(b.at) : null;
+    return (
+      '<div class="h-cq"><b class="h-cq-h">커미션 대기열</b><p class="h-cq-d">신청한 순서대로 그려요 · 이름은 앞 글자만 보여요</p>' +
+      (b && (b.open || b.note) ? '<span class="h-cq-op' + (b.open ? " is-on" : "") + '">' + esc([b.open ? "지금 받는 중" : "지금은 안 받아요", b.note].filter(Boolean).join(" · ")) + "</span>" : "") +
+      (rows.length
+        ? '<table class="h-cq-t"><thead><tr><th>순서</th><th>신청한 분</th><th>종류</th><th>상태</th><th>진행</th></tr></thead><tbody>' +
+          rows
+            .map(function (x) {
+              return (
+                "<tr><td>" + (x.o ? esc(x.o) : "–") + "</td><td>" + esc(x.n) + "</td><td>" + esc(x.ty) + '</td><td><span class="h-cq-s h-cq-s--' + esc(x.s) + '">' + esc(CQ_SN[x.s] || "대기") + "</span></td><td>" +
+                (x.s === "g" ? esc(x.sn) + ' <i class="h-cq-bar"><i style="width:' + Math.max(0, Math.min(100, +x.pr || 0)) + '%"></i></i>' : esc(x.eta)) +
+                "</td></tr>"
+              );
+            })
+            .join("") +
+          "</tbody></table>"
+        : '<p class="h-none">지금은 대기 중인 커미션이 없어요.</p>') +
+      (at && !isNaN(at) ? '<p class="h-cq-at">' + esc(at.getMonth() + 1 + "월 " + at.getDate() + "일 " + (at.getHours() < 12 ? "오전" : "오후") + " " + (((at.getHours() + 11) % 12) + 1) + ":" + String(at.getMinutes()).padStart(2, "0") + "에 고침") + "</p>" : "") +
+      "</div>"
+    );
+  }
   function body(r) {
     var b = r.body || {};
     if (r.lock && !r.body) return '<p class="h-none">잠긴 방이에요. 화면 위 칸에 비밀번호를 넣으면 열려요.</p>';
@@ -287,6 +312,7 @@
             .join("")
         : '<p class="h-none">아직 글이 없어요.</p>';
     if (r.t === "html") return '<div class="h-html h-hroom">' + htm(b.html) + "</div>";
+    if (r.t === "cq") return cqHtml(b);
     if (r.t === "rev")
       return (
         '<div class="h-cards">' +
@@ -382,6 +408,8 @@
     ".h-post{display:flex;gap:16px;padding:16px;margin-bottom:16px;background:#fff;border:1px solid rgba(0,0,0,.1)}.h-post-img{flex:none;width:96px;height:72px;overflow:hidden;background:#eee}.h-post span{font-size:12px;color:#666}.h-post p{margin:0;white-space:pre-wrap}",
     ".h-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.h-card{display:flex;flex-direction:column;gap:4px;padding:8px 8px 12px;background:#fff;border:1px solid rgba(0,0,0,.08)}.h-card-img{aspect-ratio:2/3;background:#eee;overflow:hidden}.h-card span{font-size:12px;color:#666}.h-card i{font-style:normal;color:#E2A93B}.h-card p{margin:0;font-size:12px}",
     ".h-none{color:#666}",
+    /* 커미션 대기열 방(cq, 12-19): 앱 parts/내홈.js mhCqHtml과 같은 칸 */
+    '.h-cq{display:flex;flex-direction:column;gap:8px;max-width:720px}.h-cq-h{font-size:24px;font-weight:700;letter-spacing:-1px}.h-cq-d,.h-cq-at{margin:0;font-size:12px;color:#666}.h-cq-op{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 12px;border-radius:999px;background:rgba(0,0,0,.06);font-size:12px;font-weight:600;line-height:1}.h-cq-op.is-on{background:#E3F1E7;color:#2F6B43}.h-cq-op.is-on::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}.h-cq-t{width:100%;border-collapse:collapse;font-size:14px}.h-cq-t th{font-size:12px;font-weight:600;color:#666;text-align:left;padding:8px;border-bottom:1px solid rgba(0,0,0,.12)}.h-cq-t td{padding:8px;border-bottom:1px solid rgba(0,0,0,.08);white-space:nowrap}.h-cq-s{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:600;line-height:1;background:rgba(0,0,0,.06)}.h-cq-s--g{background:#DCEAF7;color:#2C5C8A}.h-cq-s--p{background:#FBE3D6;color:#9A4A22}.h-cq-s--d{background:#E3F1E7;color:#2F6B43}.h-cq-bar{display:inline-block;vertical-align:middle;width:48px;height:4px;border-radius:999px;background:rgba(0,0,0,.1);overflow:hidden;margin-left:4px}.h-cq-bar>i{display:block;height:100%;background:#3E7CB1}@media (max-width:600px){.h-cq-t th:nth-child(5),.h-cq-t td:nth-child(5){display:none}}',
     /* 종이 노트 */
     ".k-note{color:#3B2F24;background:#EDE7DA}.k-note .h-wrap{flex-direction:row-reverse;gap:0;max-width:1080px}.k-note .h-rooms{background:#FFFDF7;padding:48px 56px;min-height:640px;box-shadow:inset 24px 0 0 -22px #E8A0A0}",
     ".k-note .h-room.bg-line,.k-note .h-room.bg-{background-image:repeating-linear-gradient(transparent 0 31px,#E3DDCF 31px 32px)}.k-note .h-room.bg-grid{background-image:linear-gradient(#ECE6D8 1px,transparent 1px),linear-gradient(90deg,#ECE6D8 1px,transparent 1px);background-size:16px 16px}",
